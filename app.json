@@ -1,22 +1,50 @@
 {
   "expo": {
-    "name": "farm-mobile",
+    "name": "SmartFarm Advisory",
     "slug": "farm-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "SmartFarm uses your camera to scan crop leaves, fruits, and tubers for disease diagnosis.",
+        "NSPhotoLibraryUsageDescription": "SmartFarm lets you select crop photos or profile pictures from your gallery.",
+        "NSLocationWhenInUseUsageDescription": "SmartFarm uses your location for hyperlocal weather alerts and farm setup."
+      }
     },
     "android": {
+      "package": "com.smartfarm.advisory",
+      "permissions": [
+        "CAMERA",
+        "READ_MEDIA_IMAGES",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ],
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#059669",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
     },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow SmartFarm to access your photos to scan crops and set your profile image.",
+          "cameraPermission": "Allow SmartFarm to open the camera to scan plant diseases."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow SmartFarm to detect your farm village and district for localized advisories."
+        }
+      ]
+    ],
     "web": {
       "favicon": "./assets/favicon.png"
     }

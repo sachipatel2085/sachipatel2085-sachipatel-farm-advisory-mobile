@@ -1,0 +1,190 @@
+import React from "react";
+import { ActivityIndicator, View } from "react-native";
+import { NavigationContainer } from "@react-navigation/native";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import {
+  LayoutDashboard,
+  Leaf,
+  ScanLine,
+  TrendingUp,
+  Grid,
+} from "lucide-react-native";
+
+import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+import LoginScreen from "../screens/LoginScreen";
+import RegisterScreen from "../screens/RegisterScreen";
+import DashboardScreen from "../screens/DashboardScreen";
+import FarmsScreen from "../screens/FarmsScreen";
+import FarmDetailsScreen from "../screens/FarmDetailsScreen";
+import ScannerScreen from "../screens/ScannerScreen";
+import MandiScreen from "../screens/MandiScreen";
+import MoreScreen from "../screens/MoreScreen";
+import AdvisoryScreen from "../screens/AdvisoryScreen";
+import TasksScreen from "../screens/TasksScreen";
+import FinanceScreen from "../screens/FinanceScreen";
+import CommunityScreen from "../screens/CommunityScreen";
+import ProfileScreen from "../screens/ProfileScreen";
+
+const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+
+function MainTabs() {
+  const { colors } = useTheme();
+
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        headerStyle: { backgroundColor: colors.bgSurface },
+        headerTintColor: colors.textPrimary,
+        headerShadowVisible: false,
+        tabBarStyle: {
+          backgroundColor: colors.bgSurface,
+          borderTopColor: colors.border,
+          height: 62,
+          paddingBottom: 8,
+          paddingTop: 6,
+        },
+        tabBarActiveTintColor: "#10b981",
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+      }}
+    >
+      <Tab.Screen
+        name="Home"
+        component={DashboardScreen}
+        options={{
+          title: "SmartFarm",
+          tabBarLabel: "Home",
+          tabBarIcon: ({ color, size }) => <LayoutDashboard color={color} size={size} />,
+        }}
+      />
+      <Tab.Screen
+        name="Farms"
+        component={FarmsScreen}
+        options={{
+          title: "My Farms",
+          tabBarIcon: ({ color, size }) => <Leaf color={color} size={size} />,
+        }}
+      />
+      <Tab.Screen
+        name="Scan"
+        component={ScannerScreen}
+        options={{
+          title: "AI Plant Doctor",
+          tabBarLabel: "Scan Crop",
+          tabBarIcon: ({ color, size }) => <ScanLine color={color} size={size} />,
+        }}
+      />
+      <Tab.Screen
+        name="Mandi"
+        component={MandiScreen}
+        options={{
+          title: "Mandi Rates",
+          tabBarIcon: ({ color, size }) => <TrendingUp color={color} size={size} />,
+        }}
+      />
+      <Tab.Screen
+        name="More"
+        component={MoreScreen}
+        options={{
+          title: "Tools & Account",
+          tabBarLabel: "More",
+          tabBarIcon: ({ color, size }) => <Grid color={color} size={size} />,
+        }}
+      />
+    </Tab.Navigator>
+  );
+}
+
+export default function AppNavigator() {
+  const { token, loading } = useAuth();
+  const { colors } = useTheme();
+
+  if (loading) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: colors.bgPrimary,
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <ActivityIndicator size="large" color="#10b981" />
+      </View>
+    );
+  }
+
+  return (
+    <NavigationContainer>
+      {token ? (
+        <Stack.Navigator
+          screenOptions={{
+            headerStyle: { backgroundColor: colors.bgSurface },
+            headerTintColor: colors.textPrimary,
+            headerShadowVisible: false,
+          }}
+        >
+          <Stack.Screen
+            name="MainTabs"
+            component={MainTabs}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="Advisory"
+            component={AdvisoryScreen}
+            options={{ title: "Advisory & Care" }}
+          />
+          <Stack.Screen
+            name="Tasks"
+            component={TasksScreen}
+            options={{ title: "Tasks & Calendar" }}
+          />
+          <Stack.Screen
+            name="Finance"
+            component={FinanceScreen}
+            options={{ title: "Finance & Ledger" }}
+          />
+          <Stack.Screen
+            name="Community"
+            component={CommunityScreen}
+            options={{ title: "Farmer Community" }}
+          />
+          <Stack.Screen
+            name="Profile"
+            component={ProfileScreen}
+            options={{ title: "Profile & Settings" }}
+          />
+          <Stack.Screen
+            name="FarmDetails"
+            component={FarmDetailsScreen}
+            options={({ route }) => ({
+              title: route.params?.farmName || "Farm Details",
+            })}
+          />
+        </Stack.Navigator>
+      ) : (
+        <Stack.Navigator
+          screenOptions={{
+            headerStyle: { backgroundColor: colors.bgSurface },
+            headerTintColor: colors.textPrimary,
+            headerShadowVisible: false,
+          }}
+        >
+          <Stack.Screen
+            name="Login"
+            component={LoginScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="Register"
+            component={RegisterScreen}
+            options={{ title: "Create Account" }}
+          />
+        </Stack.Navigator>
+      )}
+    </NavigationContainer>
+  );
+}

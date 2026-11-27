@@ -1,0 +1,31 @@
+export const DARK_THEME = {
+  mode: "dark",
+  bgPrimary: "#0b111e",
+  bgSurface: "#131d2e",
+  bgSurfaceSubtle: "#0f1726",
+  border: "rgba(255, 255, 255, 0.1)",
+  textPrimary: "#f8fafc",
+  textSecondary: "#94a3b8",
+  textMuted: "#64748b",
+  brand: "#059669",
+  brandLight: "#10b981",
+  danger: "#f43f5e",
+  warning: "#f59e0b",
+  info: "#38bdf8",
+};
+
+export const LIGHT_THEME = {
+  mode: "light",
+  bgPrimary: "#f1f5f9",
+  bgSurface: "#ffffff",
+  bgSurfaceSubtle: "#f8fafc",
+  border: "rgba(15, 23, 42, 0.1)",
+  textPrimary: "#0f172a",
+  textSecondary: "#475569",
+  textMuted: "#64748b",
+  brand: "#059669",
+  brandLight: "#059669",
+  danger: "#e11d48",
+  warning: "#d97706",
+  info: "#0284c7",
+};
