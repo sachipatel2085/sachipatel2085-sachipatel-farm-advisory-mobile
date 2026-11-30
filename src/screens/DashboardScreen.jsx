@@ -25,6 +25,7 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { fetchWithCache } from "../utils/offlineCache";
+import KisanVanLoader from "../components/KisanVanLoader";
 
 export default function DashboardScreen({ navigation }) {
   const { user } = useAuth();
@@ -112,9 +113,7 @@ export default function DashboardScreen({ navigation }) {
 
       {/* Summary Telemetry Grid */}
       {loading ? (
-        <View style={styles.loaderWrap}>
-          <ActivityIndicator size="large" color="#10b981" />
-        </View>
+        <KisanVanLoader title="Loading your farm telemetry..." />
       ) : (
         <>
           <View style={styles.grid}>

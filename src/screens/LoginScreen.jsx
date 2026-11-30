@@ -9,11 +9,14 @@ import {
   Platform,
   ScrollView,
   ActivityIndicator,
+  Image,
 } from "react-native";
-import { Sprout, Eye, EyeOff, AlertCircle } from "lucide-react-native";
+import { Eye, EyeOff, AlertCircle } from "lucide-react-native";
 import api, { formatApiError } from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
+
+const KISANVAN_LOGO = require("../../assets/kisanvan-logo.png");
 
 export default function LoginScreen({ navigation }) {
   const { login } = useAuth();
@@ -69,8 +72,8 @@ export default function LoginScreen({ navigation }) {
           ]}
         >
           <View style={styles.logoWrap}>
-            <View style={styles.logoBadge}>
-              <Sprout size={28} color="#10b981" />
+            <View style={styles.logoCard}>
+              <Image source={KISANVAN_LOGO} style={styles.logoImg} resizeMode="contain" />
             </View>
             <Text style={[styles.title, { color: colors.textPrimary }]}>
               Farmer Sign In
@@ -166,16 +169,25 @@ export default function LoginScreen({ navigation }) {
 
           <View style={styles.footerRow}>
             <Text style={{ color: colors.textSecondary, fontSize: 13 }}>
-              New to SmartFarm?{" "}
+              New to KisanVan?{" "}
             </Text>
             <TouchableOpacity onPress={() => navigation.navigate("Register")}>
               <Text
-                style={{ color: "#10b981", fontWeight: "700", fontSize: 13 }}
+                style={{ color: "#8AD83A", fontWeight: "700", fontSize: 13 }}
               >
                 Create Account
               </Text>
             </TouchableOpacity>
           </View>
+
+          <TouchableOpacity
+            onPress={() => navigation.navigate("Welcome")}
+            style={{ alignItems: "center", marginTop: 2 }}
+          >
+            <Text style={{ color: colors.textMuted, fontSize: 12 }}>
+              ← Back to KisanVan Overview
+            </Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -192,16 +204,18 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   logoWrap: { alignItems: "center", gap: 6, marginBottom: 4 },
-  logoBadge: {
-    width: 54,
-    height: 54,
+  logoCard: {
+    width: 190,
+    height: 92,
     borderRadius: 16,
-    backgroundColor: "rgba(16, 185, 129, 0.14)",
-    borderWidth: 1,
-    borderColor: "rgba(16, 185, 129, 0.3)",
+    backgroundColor: "#FAF9F5",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     alignItems: "center",
     justifyContent: "center",
+    marginBottom: 4,
   },
+  logoImg: { width: "100%", height: "100%" },
   title: { fontSize: 22, fontWeight: "700" },
   subtitle: { fontSize: 13, textAlign: "center" },
   errorBox: {

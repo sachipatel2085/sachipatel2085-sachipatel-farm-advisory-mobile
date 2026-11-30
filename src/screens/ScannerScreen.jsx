@@ -26,6 +26,7 @@ import {
 } from "lucide-react-native";
 import api from "../api/axios";
 import { useTheme } from "../context/ThemeContext";
+import KisanVanLoader from "../components/KisanVanLoader";
 
 const CROP_OPTIONS = [
   { id: "auto", label: "Auto-Detect" },
@@ -177,13 +178,10 @@ export default function ScannerScreen() {
   if (loading) {
     return (
       <View style={[styles.centerWrap, { backgroundColor: colors.bgPrimary }]}>
-        <ActivityIndicator size="large" color="#10b981" />
-        <Text style={[styles.loadingTitle, { color: colors.textPrimary }]}>
-          Running 10-Stage AI Crop Diagnosis...
-        </Text>
-        <Text style={[styles.loadingSub, { color: colors.textSecondary }]}>
-          Validating clarity, identifying organ, detecting pathogens &amp; calibrating 15L pump dosages.
-        </Text>
+        <KisanVanLoader
+          title="Running 10-Stage AI Crop Diagnosis..."
+          subtitle="Validating clarity, identifying organ, detecting pathogens & calibrating 15L pump dosages."
+        />
       </View>
     );
   }

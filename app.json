@@ -1,21 +1,26 @@
 {
   "expo": {
-    "name": "SmartFarm Advisory",
-    "slug": "farm-mobile",
+    "name": "KisanVan",
+    "slug": "kisanvan",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#15220F"
+    },
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSCameraUsageDescription": "SmartFarm uses your camera to scan crop leaves, fruits, and tubers for disease diagnosis.",
-        "NSPhotoLibraryUsageDescription": "SmartFarm lets you select crop photos or profile pictures from your gallery.",
-        "NSLocationWhenInUseUsageDescription": "SmartFarm uses your location for hyperlocal weather alerts and farm setup."
+        "NSCameraUsageDescription": "KisanVan uses your camera to scan crop leaves, fruits, and tubers for disease diagnosis.",
+        "NSPhotoLibraryUsageDescription": "KisanVan lets you select crop photos or profile pictures from your gallery.",
+        "NSLocationWhenInUseUsageDescription": "KisanVan uses your location for hyperlocal weather alerts and farm setup."
       }
     },
     "android": {
-      "package": "com.smartfarm.advisory",
+      "package": "com.kisanvan.app",
       "permissions": [
         "CAMERA",
         "READ_MEDIA_IMAGES",
@@ -23,10 +28,9 @@
         "ACCESS_COARSE_LOCATION"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#059669",
+        "backgroundColor": "#FAF9F5",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundImage": "./assets/android-icon-background.png"
       }
     },
     "plugins": [
@@ -34,14 +38,14 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow SmartFarm to access your photos to scan crops and set your profile image.",
-          "cameraPermission": "Allow SmartFarm to open the camera to scan plant diseases."
+          "photosPermission": "Allow KisanVan to access your photos to scan crops and set your profile image.",
+          "cameraPermission": "Allow KisanVan to open the camera to scan plant diseases."
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Allow SmartFarm to detect your farm village and district for localized advisories."
+          "locationWhenInUsePermission": "Allow KisanVan to detect your farm village and district for localized advisories."
         }
       ]
     ],

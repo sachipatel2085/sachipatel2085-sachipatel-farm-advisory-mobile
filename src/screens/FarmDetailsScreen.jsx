@@ -508,6 +508,32 @@ export default function FarmDetailsScreen({ route, navigation }) {
                 <View style={styles.progressTrack}>
                   <View style={[styles.progressFill, { width: `${pct}%` }]} />
                 </View>
+                <View style={{ flexDirection: "row", justifyContent: "flex-end", marginTop: 8 }}>
+                  <TouchableOpacity
+                    onPress={() =>
+                      navigation.navigate("Finance", {
+                        preselectedCropId: crop._id,
+                        preselectedFarmId: farm?._id,
+                        openAddModal: true,
+                      })
+                    }
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 4,
+                      paddingHorizontal: 10,
+                      paddingVertical: 5,
+                      borderRadius: 8,
+                      borderWidth: 1,
+                      borderColor: colors.brandLight,
+                    }}
+                  >
+                    <TrendingUp size={13} color={colors.brandLight} />
+                    <Text style={{ color: colors.brandLight, fontSize: 11, fontWeight: "700" }}>
+                      + Expense / Income
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             );
           })
