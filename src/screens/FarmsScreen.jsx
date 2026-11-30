@@ -10,6 +10,7 @@ import {
   RefreshControl,
   ActivityIndicator,
   Alert,
+  ScrollView,
 } from "react-native";
 import * as Location from "expo-location";
 import { Leaf, MapPin, Plus, X, Crosshair, ChevronRight } from "lucide-react-native";
@@ -17,6 +18,7 @@ import api from "../api/axios";
 import { useTheme } from "../context/ThemeContext";
 import { useLanguage } from "../context/LanguageContext";
 import { fetchWithCache } from "../utils/offlineCache";
+import { SOIL_TYPES, IRRIGATION_METHODS } from "../constants/farmOptions";
 
 export default function FarmsScreen({ navigation }) {
   const { colors } = useTheme();
@@ -292,6 +294,60 @@ export default function FarmsScreen({ navigation }) {
               value={form.totalArea}
               onChangeText={(v) => setForm((p) => ({ ...p, totalArea: v }))}
             />
+
+            <Text style={{ color: colors.textSecondary, fontSize: 12, fontWeight: "600" }}>
+              Soil Type
+            </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+              {SOIL_TYPES.map((soil) => {
+                const active = form.soilType === soil;
+                return (
+                  <TouchableOpacity
+                    key={soil}
+                    onPress={() => setForm((p) => ({ ...p, soilType: soil }))}
+                    style={{
+                      paddingHorizontal: 12,
+                      paddingVertical: 7,
+                      borderRadius: 10,
+                      borderWidth: 1,
+                      borderColor: active ? "#10b981" : colors.border,
+                      backgroundColor: active ? "rgba(16,185,129,0.16)" : colors.bgSurfaceSubtle,
+                    }}
+                  >
+                    <Text style={{ color: active ? "#10b981" : colors.textSecondary, fontSize: 12, fontWeight: "600" }}>
+                      {soil}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+
+            <Text style={{ color: colors.textSecondary, fontSize: 12, fontWeight: "600" }}>
+              Irrigation Method
+            </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+              {IRRIGATION_METHODS.map((method) => {
+                const active = form.irrigationType === method;
+                return (
+                  <TouchableOpacity
+                    key={method}
+                    onPress={() => setForm((p) => ({ ...p, irrigationType: method }))}
+                    style={{
+                      paddingHorizontal: 12,
+                      paddingVertical: 7,
+                      borderRadius: 10,
+                      borderWidth: 1,
+                      borderColor: active ? "#10b981" : colors.border,
+                      backgroundColor: active ? "rgba(16,185,129,0.16)" : colors.bgSurfaceSubtle,
+                    }}
+                  >
+                    <Text style={{ color: active ? "#10b981" : colors.textSecondary, fontSize: 12, fontWeight: "600" }}>
+                      {method}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
 
             <TouchableOpacity style={styles.gpsBtn} onPress={detectGpsLocation} disabled={locating}>
               <Crosshair size={15} color="#10b981" />

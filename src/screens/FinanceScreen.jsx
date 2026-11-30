@@ -25,10 +25,13 @@ import {
   ArrowUpRight,
   Store,
   X,
+  Pencil,
+  Trash2,
 } from "lucide-react-native";
 import api from "../api/axios";
 import { useTheme } from "../context/ThemeContext";
 import { fetchWithCache, formatCacheTime } from "../utils/offlineCache";
+import DatePickerInput, { isValidISODate } from "../components/DatePickerInput";
 
 const PERIOD_OPTIONS = [
   { key: "all", label: "All" },
@@ -86,8 +89,9 @@ export default function FinanceScreen({ navigation, route }) {
   const [fromCache, setFromCache] = useState(false);
   const [cacheUpdatedAt, setCacheUpdatedAt] = useState(null);
 
-  // Add Expense / Income Modal state
+  // Add / Edit Expense / Income Modal state
   const [entryModalVisible, setEntryModalVisible] = useState(false);
+  const [editingTx, setEditingTx] = useState(null);
   const [entryType, setEntryType] = useState("expense");
   const [entryCropId, setEntryCropId] = useState("");
   const [entryTitle, setEntryTitle] = useState("");
@@ -189,6 +193,7 @@ export default function FinanceScreen({ navigation, route }) {
       analytics.byCrop?.[0]?.cropId ||
       cropOptions?.[0]?.cropId ||
       "";
+    setEditingTx(null);
     setEntryType(defaultType);
     setEntryCropId(fallbackCrop);
     setEntryTitle("");
@@ -202,6 +207,57 @@ export default function FinanceScreen({ navigation, route }) {
     setEntryShopId("");
     setEntryNote("");
     setEntryModalVisible(true);
+  };
+
+  const openEditEntryModal = (tx) => {
+    setEditingTx(tx);
+    setEntryType(tx.type || "expense");
+    setEntryCropId(String(tx.cropId || ""));
+    setEntryTitle(tx.title || "");
+    setEntryCategory(
+      tx.category ||
+        (tx.type === "income" ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0])
+    );
+    setEntryQty(
+      tx.quantity !== undefined && tx.quantity !== null ? String(tx.quantity) : ""
+    );
+    setEntryPrice(
+      tx.price !== undefined && tx.price !== null ? String(tx.price) : ""
+    );
+    setEntryAmount(
+      tx.amount !== undefined && tx.amount !== null ? String(tx.amount) : ""
+    );
+    setEntryDate(
+      tx.date ? new Date(tx.date).toISOString().split("T")[0] : getTodayISO()
+    );
+    setEntryShopId(tx.shop ? String(tx.shop) : "");
+    setEntryNote(tx.note || "");
+    setEntryModalVisible(true);
+  };
+
+  const handleDeleteEntry = (tx) => {
+    Alert.alert(
+      "Delete Entry",
+      `Delete "${tx.title}" (${formatINR(tx.amount)})?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await api.delete(`/crops/${tx.cropId}/transaction/${tx._id}`);
+              await loadFinanceData();
+            } catch (err) {
+              Alert.alert(
+                "Error",
+                err?.response?.data?.message || "Failed to delete entry."
+              );
+            }
+          },
+        },
+      ]
+    );
   };
 
   const handleQtyOrPriceChange = (nextQty, nextPrice) => {
@@ -228,6 +284,10 @@ export default function FinanceScreen({ navigation, route }) {
       Alert.alert("Invalid Amount", "Please enter a valid amount greater than 0.");
       return;
     }
+    if (!isValidISODate(entryDate)) {
+      Alert.alert("Invalid Date", "Please select or enter a valid date (YYYY-MM-DD).");
+      return;
+    }
 
     setSubmittingEntry(true);
     try {
@@ -245,16 +305,25 @@ export default function FinanceScreen({ navigation, route }) {
       if (entryPrice && !Number.isNaN(parseFloat(entryPrice))) {
         payload.price = parseFloat(entryPrice);
       }
-      if (entryType === "expense" && entryShopId) {
-        payload.shop = entryShopId;
+      if (entryType === "expense") {
+        payload.shop = entryShopId || "";
       }
 
-      await api.post(`/crops/${entryCropId}/transaction`, payload);
+      if (editingTx?._id) {
+        await api.put(
+          `/crops/${entryCropId}/transaction/${editingTx._id}`,
+          payload
+        );
+      } else {
+        await api.post(`/crops/${entryCropId}/transaction`, payload);
+      }
       setEntryModalVisible(false);
       await loadFinanceData();
       Alert.alert(
         "Saved",
-        `${entryType === "income" ? "Income" : "Expense"} recorded successfully.`
+        `${entryType === "income" ? "Income" : "Expense"} ${
+          editingTx ? "updated" : "recorded"
+        } successfully.`
       );
     } catch (err) {
       Alert.alert(
@@ -608,7 +677,15 @@ export default function FinanceScreen({ navigation, route }) {
                         ]}
                       >
                         <View style={styles.rowBetween}>
-                          <View style={{ flex: 1, paddingRight: 8 }}>
+                          <TouchableOpacity
+                            style={{ flex: 1, paddingRight: 8 }}
+                            onPress={() =>
+                              navigation.navigate("CropDetails", {
+                                cropId: crop.cropId,
+                                cropName: crop.cropName,
+                              })
+                            }
+                          >
                             <Text
                               style={[
                                 styles.itemTitle,
@@ -625,9 +702,9 @@ export default function FinanceScreen({ navigation, route }) {
                               ]}
                             >
                               {crop.farmName} • {crop.season || "Season"} •{" "}
-                              {crop.status || "active"}
+                              {crop.status || "active"} • Tap for details
                             </Text>
-                          </View>
+                          </TouchableOpacity>
 
                           <TouchableOpacity
                             onPress={() => openAddEntryModal(crop.cropId, "expense")}
@@ -903,15 +980,37 @@ export default function FinanceScreen({ navigation, route }) {
                               : ""}
                           </Text>
                         </View>
-                        <Text
-                          style={[
-                            styles.txAmount,
-                            { color: isIncome ? "#4ade80" : "#f87171" },
-                          ]}
-                        >
-                          {isIncome ? "+" : "-"}
-                          {formatINR(tx.amount)}
-                        </Text>
+                        <View style={{ alignItems: "flex-end", gap: 6 }}>
+                          <Text
+                            style={[
+                              styles.txAmount,
+                              { color: isIncome ? "#4ade80" : "#f87171" },
+                            ]}
+                          >
+                            {isIncome ? "+" : "-"}
+                            {formatINR(tx.amount)}
+                          </Text>
+                          <View style={{ flexDirection: "row", gap: 6 }}>
+                            <TouchableOpacity
+                              onPress={() => openEditEntryModal(tx)}
+                              style={[
+                                styles.txActionIcon,
+                                { backgroundColor: colors.bgSurfaceSubtle },
+                              ]}
+                            >
+                              <Pencil size={13} color={colors.brandLight} />
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                              onPress={() => handleDeleteEntry(tx)}
+                              style={[
+                                styles.txActionIcon,
+                                { backgroundColor: "rgba(239, 68, 68, 0.14)" },
+                              ]}
+                            >
+                              <Trash2 size={13} color="#f87171" />
+                            </TouchableOpacity>
+                          </View>
+                        </View>
                       </View>
                     );
                   })
@@ -1041,7 +1140,7 @@ export default function FinanceScreen({ navigation, route }) {
           >
             <View style={styles.rowBetween}>
               <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>
-                Add Crop Entry
+                {editingTx ? "Edit Crop Entry" : "Add Crop Entry"}
               </Text>
               <TouchableOpacity onPress={() => setEntryModalVisible(false)}>
                 <X size={24} color={colors.textSecondary} />
@@ -1053,10 +1152,15 @@ export default function FinanceScreen({ navigation, route }) {
               <View
                 style={[
                   styles.typeToggle,
-                  { backgroundColor: colors.bgSurface, borderColor: colors.border },
+                  {
+                    backgroundColor: colors.bgSurface,
+                    borderColor: colors.border,
+                    opacity: editingTx ? 0.7 : 1,
+                  },
                 ]}
               >
                 <TouchableOpacity
+                  disabled={!!editingTx}
                   onPress={() => {
                     setEntryType("expense");
                     setEntryCategory(EXPENSE_CATEGORIES[0]);
@@ -1079,6 +1183,7 @@ export default function FinanceScreen({ navigation, route }) {
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
+                  disabled={!!editingTx}
                   onPress={() => {
                     setEntryType("income");
                     setEntryCategory(INCOME_CATEGORIES[0]);
@@ -1280,24 +1385,10 @@ export default function FinanceScreen({ navigation, route }) {
                   />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text
-                    style={[styles.fieldLabel, { color: colors.textSecondary }]}
-                  >
-                    Date (YYYY-MM-DD)
-                  </Text>
-                  <TextInput
+                  <DatePickerInput
+                    label="Date (YYYY-MM-DD)"
                     value={entryDate}
-                    onChangeText={setEntryDate}
-                    placeholder="2026-11-30"
-                    placeholderTextColor={colors.textSecondary}
-                    style={[
-                      styles.input,
-                      {
-                        backgroundColor: colors.bgSurface,
-                        borderColor: colors.border,
-                        color: colors.textPrimary,
-                      },
-                    ]}
+                    onChange={setEntryDate}
                   />
                 </View>
               </View>
@@ -1411,7 +1502,8 @@ export default function FinanceScreen({ navigation, route }) {
                   <ActivityIndicator color="#101A0B" />
                 ) : (
                   <Text style={styles.submitBtnText}>
-                    Save {entryType === "income" ? "Income" : "Expense"}
+                    {editingTx ? "Update" : "Save"}{" "}
+                    {entryType === "income" ? "Income" : "Expense"}
                   </Text>
                 )}
               </TouchableOpacity>
@@ -1651,6 +1743,13 @@ const styles = StyleSheet.create({
   txTitle: { fontSize: 14, fontWeight: "700" },
   txMeta: { fontSize: 11, marginTop: 2 },
   txAmount: { fontSize: 15, fontWeight: "700" },
+  txActionIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   addShopBtn: {
     flexDirection: "row",
     alignItems: "center",

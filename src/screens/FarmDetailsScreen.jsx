@@ -30,8 +30,14 @@ import {
 import api from "../api/axios";
 import { useTheme } from "../context/ThemeContext";
 import { fetchWithCache, formatCacheTime } from "../utils/offlineCache";
+import DatePickerInput, { isValidISODate } from "../components/DatePickerInput";
+import { SOIL_TYPES, IRRIGATION_METHODS } from "../constants/farmOptions";
 
-const SEASONS = ["Kharif", "Rabi", "Zaid"];
+const SEASONS = [
+  { value: "kharif", label: "Kharif" },
+  { value: "rabi", label: "Rabi" },
+  { value: "summer", label: "Summer / Zaid" },
+];
 const CROP_STATUS_FILTERS = [
   { id: "", label: "All" },
   { id: "active", label: "Active" },
@@ -60,7 +66,7 @@ export default function FarmDetailsScreen({ route, navigation }) {
   const [cropForm, setCropForm] = useState({
     cropName: "",
     variety: "",
-    season: "Rabi",
+    season: "rabi",
     duration: "110",
     sowingDate: new Date().toISOString().slice(0, 10),
   });
@@ -137,21 +143,25 @@ export default function FarmDetailsScreen({ route, navigation }) {
       Alert.alert("Required", "Enter a crop name (e.g. Potato).");
       return;
     }
+    if (!isValidISODate(cropForm.sowingDate)) {
+      Alert.alert("Invalid Date", "Please select or enter a valid sowing date (YYYY-MM-DD).");
+      return;
+    }
     setSavingCrop(true);
     try {
       await api.post("/crops", {
-        farm: id,
+        farmId: farm?._id || id,
         cropName: cropForm.cropName.trim(),
         variety: cropForm.variety.trim() || "Standard",
         season: cropForm.season,
-        duration: Number(cropForm.duration) || 100,
+        expectedDurationDays: Number(cropForm.duration) || 100,
         sowingDate: cropForm.sowingDate,
       });
       setShowAddCrop(false);
       setCropForm({
         cropName: "",
         variety: "",
-        season: "Rabi",
+        season: "rabi",
         duration: "110",
         sowingDate: new Date().toISOString().slice(0, 10),
       });
@@ -508,7 +518,30 @@ export default function FarmDetailsScreen({ route, navigation }) {
                 <View style={styles.progressTrack}>
                   <View style={[styles.progressFill, { width: `${pct}%` }]} />
                 </View>
-                <View style={{ flexDirection: "row", justifyContent: "flex-end", marginTop: 8 }}>
+                <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 8, marginTop: 8 }}>
+                  <TouchableOpacity
+                    onPress={() =>
+                      navigation.navigate("CropDetails", {
+                        cropId: crop._id,
+                        cropName: crop.cropName,
+                      })
+                    }
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 4,
+                      paddingHorizontal: 10,
+                      paddingVertical: 5,
+                      borderRadius: 8,
+                      borderWidth: 1,
+                      borderColor: colors.border,
+                    }}
+                  >
+                    <Sprout size={13} color={colors.textPrimary} />
+                    <Text style={{ color: colors.textPrimary, fontSize: 11, fontWeight: "700" }}>
+                      Crop Details
+                    </Text>
+                  </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() =>
                       navigation.navigate("Finance", {
@@ -728,11 +761,11 @@ export default function FarmDetailsScreen({ route, navigation }) {
 
             <View style={styles.chipRow}>
               {SEASONS.map((s) => {
-                const active = cropForm.season === s;
+                const active = cropForm.season === s.value;
                 return (
                   <TouchableOpacity
-                    key={s}
-                    onPress={() => setCropForm((p) => ({ ...p, season: s }))}
+                    key={s.value}
+                    onPress={() => setCropForm((p) => ({ ...p, season: s.value }))}
                     style={[
                       styles.chip,
                       {
@@ -742,7 +775,7 @@ export default function FarmDetailsScreen({ route, navigation }) {
                     ]}
                   >
                     <Text style={{ color: active ? "#10b981" : colors.textSecondary, fontSize: 12, fontWeight: "600" }}>
-                      {s}
+                      {s.label}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -761,15 +794,11 @@ export default function FarmDetailsScreen({ route, navigation }) {
                 value={cropForm.duration}
                 onChangeText={(v) => setCropForm((p) => ({ ...p, duration: v }))}
               />
-              <TextInput
-                style={[
-                  styles.input,
-                  { flex: 1, backgroundColor: colors.bgSurfaceSubtle, borderColor: colors.border, color: colors.textPrimary },
-                ]}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor={colors.textMuted}
+              <DatePickerInput
+                containerStyle={{ flex: 1.3 }}
+                inputBg={colors.bgSurfaceSubtle}
                 value={cropForm.sowingDate}
-                onChangeText={(v) => setCropForm((p) => ({ ...p, sowingDate: v }))}
+                onChange={(v) => setCropForm((p) => ({ ...p, sowingDate: v }))}
               />
             </View>
 
@@ -813,40 +842,73 @@ export default function FarmDetailsScreen({ route, navigation }) {
               onChangeText={(v) => setEditForm((p) => ({ ...p, farmName: v }))}
             />
 
-            <View style={styles.rowGap}>
-              <TextInput
-                style={[
-                  styles.input,
-                  { flex: 1, backgroundColor: colors.bgSurfaceSubtle, borderColor: colors.border, color: colors.textPrimary },
-                ]}
-                placeholder="Area (Acres)"
-                placeholderTextColor={colors.textMuted}
-                keyboardType="decimal-pad"
-                value={editForm.totalArea}
-                onChangeText={(v) => setEditForm((p) => ({ ...p, totalArea: v }))}
-              />
-              <TextInput
-                style={[
-                  styles.input,
-                  { flex: 1, backgroundColor: colors.bgSurfaceSubtle, borderColor: colors.border, color: colors.textPrimary },
-                ]}
-                placeholder="Soil Type"
-                placeholderTextColor={colors.textMuted}
-                value={editForm.soilType}
-                onChangeText={(v) => setEditForm((p) => ({ ...p, soilType: v }))}
-              />
-            </View>
-
             <TextInput
               style={[
                 styles.input,
                 { backgroundColor: colors.bgSurfaceSubtle, borderColor: colors.border, color: colors.textPrimary },
               ]}
-              placeholder="Irrigation Method"
+              placeholder="Area (Acres)"
               placeholderTextColor={colors.textMuted}
-              value={editForm.irrigationType}
-              onChangeText={(v) => setEditForm((p) => ({ ...p, irrigationType: v }))}
+              keyboardType="decimal-pad"
+              value={editForm.totalArea}
+              onChangeText={(v) => setEditForm((p) => ({ ...p, totalArea: v }))}
             />
+
+            <Text style={{ color: colors.textSecondary, fontSize: 12, fontWeight: "600" }}>
+              Soil Type
+            </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={styles.chipRow}>
+                {SOIL_TYPES.map((soil) => {
+                  const active = editForm.soilType === soil;
+                  return (
+                    <TouchableOpacity
+                      key={soil}
+                      onPress={() => setEditForm((p) => ({ ...p, soilType: soil }))}
+                      style={[
+                        styles.chip,
+                        {
+                          borderColor: active ? "#10b981" : colors.border,
+                          backgroundColor: active ? "rgba(16,185,129,0.16)" : colors.bgSurfaceSubtle,
+                        },
+                      ]}
+                    >
+                      <Text style={{ color: active ? "#10b981" : colors.textSecondary, fontSize: 12, fontWeight: "600" }}>
+                        {soil}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </ScrollView>
+
+            <Text style={{ color: colors.textSecondary, fontSize: 12, fontWeight: "600" }}>
+              Irrigation Method
+            </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={styles.chipRow}>
+                {IRRIGATION_METHODS.map((method) => {
+                  const active = editForm.irrigationType === method;
+                  return (
+                    <TouchableOpacity
+                      key={method}
+                      onPress={() => setEditForm((p) => ({ ...p, irrigationType: method }))}
+                      style={[
+                        styles.chip,
+                        {
+                          borderColor: active ? "#10b981" : colors.border,
+                          backgroundColor: active ? "rgba(16,185,129,0.16)" : colors.bgSurfaceSubtle,
+                        },
+                      ]}
+                    >
+                      <Text style={{ color: active ? "#10b981" : colors.textSecondary, fontSize: 12, fontWeight: "600" }}>
+                        {method}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </ScrollView>
 
             <TouchableOpacity style={styles.rowGap} onPress={handleDetectGps} disabled={locating}>
               <Crosshair size={15} color="#10b981" />

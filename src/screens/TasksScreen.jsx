@@ -23,6 +23,7 @@ import {
 import api from "../api/axios";
 import { useTheme } from "../context/ThemeContext";
 import { fetchWithCache, formatCacheTime } from "../utils/offlineCache";
+import DatePickerInput from "../components/DatePickerInput";
 
 const STATUS_FILTERS = [
   { id: "all", label: "All" },
@@ -313,19 +314,11 @@ export default function TasksScreen() {
               })}
             </View>
 
-            <TextInput
-              style={[
-                styles.input,
-                {
-                  backgroundColor: colors.bgSurfaceSubtle,
-                  borderColor: colors.border,
-                  color: colors.textPrimary,
-                },
-              ]}
-              placeholder="YYYY-MM-DD"
-              placeholderTextColor={colors.textMuted}
+            <DatePickerInput
+              label="Due Date (YYYY-MM-DD)"
+              inputBg={colors.bgSurfaceSubtle}
               value={dueDate}
-              onChangeText={setDueDate}
+              onChange={setDueDate}
             />
 
             <TouchableOpacity

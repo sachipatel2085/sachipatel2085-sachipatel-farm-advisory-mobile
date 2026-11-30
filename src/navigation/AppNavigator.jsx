@@ -20,6 +20,7 @@ import RegisterScreen from "../screens/RegisterScreen";
 import DashboardScreen from "../screens/DashboardScreen";
 import FarmsScreen from "../screens/FarmsScreen";
 import FarmDetailsScreen from "../screens/FarmDetailsScreen";
+import CropDetailsScreen from "../screens/CropDetailsScreen";
 import ScannerScreen from "../screens/ScannerScreen";
 import MandiScreen from "../screens/MandiScreen";
 import MoreScreen from "../screens/MoreScreen";
@@ -152,6 +153,13 @@ export default function AppNavigator() {
                 component={FarmDetailsScreen}
                 options={({ route }) => ({
                   title: route.params?.farmName || "Farm Details",
+                })}
+              />
+              <Stack.Screen
+                name="CropDetails"
+                component={CropDetailsScreen}
+                options={({ route }) => ({
+                  title: route.params?.cropName || "Crop Details",
                 })}
               />
             </Stack.Navigator>
