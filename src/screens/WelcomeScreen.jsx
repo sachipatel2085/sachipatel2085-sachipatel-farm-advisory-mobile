@@ -80,17 +80,17 @@ export default function WelcomeScreen({ navigation }) {
       return (
         <View style={styles.cardsStack}>
           <FeatureRow
-            icon={<ScanLine size={20} color="#8AD83A" />}
+            icon={<ScanLine size={20} color="#2E6F24" />}
             title="AI Plant Doctor"
             desc="Detect fungal, bacterial, viral infections & pests from a single photo."
           />
           <FeatureRow
-            icon={<Sprout size={20} color="#8AD83A" />}
+            icon={<Sprout size={20} color="#2E6F24" />}
             title="Smart Field & Crop Tracking"
             desc="Monitor soil, irrigation, crop age, and daily farming tasks in one place."
           />
           <FeatureRow
-            icon={<TrendingUp size={20} color="#8AD83A" />}
+            icon={<TrendingUp size={20} color="#2E6F24" />}
             title="Live APMC Mandi & Ledger"
             desc="Check daily mandi prices and manage agro-shop credit & farm expenses."
           />
@@ -103,19 +103,19 @@ export default function WelcomeScreen({ navigation }) {
         <View style={styles.cardsStack}>
           <StepCard
             step="01"
-            icon={<Camera size={19} color="#8AD83A" />}
+            icon={<Camera size={19} color="#2E6F24" />}
             title="Snap or Upload Crop Photo"
             desc="Take a clear picture of any leaf, stem, fruit, or potato tuber in natural daylight."
           />
           <StepCard
             step="02"
-            icon={<Cpu size={19} color="#8AD83A" />}
+            icon={<Cpu size={19} color="#2E6F24" />}
             title="10-Stage AI Pathology Check"
             desc="Verifies crop & plant part, checks pests, and estimates affected foliage area %."
           />
           <StepCard
             step="03"
-            icon={<FlaskConical size={19} color="#8AD83A" />}
+            icon={<FlaskConical size={19} color="#2E6F24" />}
             title="Exact 15L Pump Medicine"
             desc="Receive CIB&RC-approved dosages & organic care in English, Hindi, Gujarati & Marathi."
           />
@@ -126,22 +126,22 @@ export default function WelcomeScreen({ navigation }) {
     return (
       <View style={styles.benefitGrid}>
         <BenefitTile
-          icon={<Wallet size={20} color="#8AD83A" />}
+          icon={<Wallet size={20} color="#2E6F24" />}
           metric="Save Costs"
           label="Stop wrong sprays with exact 15L tank doses"
         />
         <BenefitTile
-          icon={<CloudSun size={20} color="#8AD83A" />}
+          icon={<CloudSun size={20} color="#2E6F24" />}
           metric="Early Alerts"
           label="Weather-triggered frost & fungal risk warnings"
         />
         <BenefitTile
-          icon={<ShieldCheck size={20} color="#8AD83A" />}
+          icon={<ShieldCheck size={20} color="#2E6F24" />}
           metric="ICAR Verified"
           label="Safe chemical + biological recommendations"
         />
         <BenefitTile
-          icon={<WifiOff size={20} color="#8AD83A" />}
+          icon={<WifiOff size={20} color="#2E6F24" />}
           metric="Offline Ready"
           label="View cached farms, tasks & mandi rates anywhere"
         />
@@ -293,7 +293,7 @@ function BenefitTile({ icon, metric, label }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#15220F",
+    backgroundColor: "#F5F7F0",
   },
   glowTop: {
     position: "absolute",
@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
     width: 280,
     height: 280,
     borderRadius: 140,
-    backgroundColor: "rgba(138, 216, 58, 0.14)",
+    backgroundColor: "rgba(122, 201, 45, 0.14)",
   },
   glowBottom: {
     position: "absolute",
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
     width: 260,
     height: 260,
     borderRadius: 130,
-    backgroundColor: "rgba(92, 148, 42, 0.16)",
+    backgroundColor: "rgba(46, 111, 36, 0.08)",
   },
   topBar: {
     flexDirection: "row",
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     borderRadius: 9,
   },
   miniBrandText: {
-    color: "#F7F8F3",
+    color: "#182611",
     fontSize: 17,
     fontWeight: "800",
     letterSpacing: 0.4,
@@ -341,10 +341,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 18,
-    backgroundColor: "rgba(255, 255, 255, 0.08)",
+    backgroundColor: "rgba(24, 38, 17, 0.06)",
   },
   skipText: {
-    color: "#C8D6BC",
+    color: "#3F5732",
     fontSize: 13,
     fontWeight: "600",
   },
@@ -356,7 +356,9 @@ const styles = StyleSheet.create({
   },
   logoBanner: {
     alignSelf: "flex-start",
-    backgroundColor: "#F7F8F3",
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "rgba(24, 38, 17, 0.08)",
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 8,
@@ -374,28 +376,28 @@ const styles = StyleSheet.create({
   },
   badgePill: {
     alignSelf: "flex-start",
-    backgroundColor: "rgba(138, 216, 58, 0.16)",
+    backgroundColor: "rgba(46, 111, 36, 0.10)",
     borderWidth: 1,
-    borderColor: "rgba(138, 216, 58, 0.35)",
+    borderColor: "rgba(46, 111, 36, 0.25)",
     borderRadius: 20,
     paddingHorizontal: 12,
     paddingVertical: 4,
   },
   badgeText: {
-    color: "#8AD83A",
+    color: "#2E6F24",
     fontSize: 11,
     fontWeight: "800",
     letterSpacing: 1.1,
   },
   heroTitle: {
-    color: "#FFFFFF",
+    color: "#182611",
     fontSize: 32,
     fontWeight: "900",
     lineHeight: 36,
     letterSpacing: -0.4,
   },
   heroSubtitle: {
-    color: "#C8D6BC",
+    color: "#3F5732",
     fontSize: 14,
     lineHeight: 20,
   },
@@ -406,9 +408,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    backgroundColor: "rgba(44, 68, 30, 0.85)",
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.12)",
+    borderColor: "rgba(24, 38, 17, 0.10)",
     borderRadius: 18,
     padding: 14,
   },
@@ -416,7 +418,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 12,
-    backgroundColor: "rgba(138, 216, 58, 0.14)",
+    backgroundColor: "rgba(122, 201, 45, 0.16)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -424,22 +426,22 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: "#8AD83A",
+    backgroundColor: "#7AC92D",
     alignItems: "center",
     justifyContent: "center",
   },
   stepNum: {
-    color: "#15220F",
+    color: "#13200B",
     fontSize: 14,
     fontWeight: "900",
   },
   cardTitle: {
-    color: "#F7F8F3",
+    color: "#182611",
     fontSize: 14,
     fontWeight: "700",
   },
   cardDesc: {
-    color: "#C8D6BC",
+    color: "#3F5732",
     fontSize: 12,
     lineHeight: 17,
   },
@@ -450,9 +452,9 @@ const styles = StyleSheet.create({
   },
   benefitTile: {
     width: "48.2%",
-    backgroundColor: "rgba(44, 68, 30, 0.85)",
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.12)",
+    borderColor: "rgba(24, 38, 17, 0.10)",
     borderRadius: 18,
     padding: 14,
     gap: 8,
@@ -463,12 +465,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   tileMetric: {
-    color: "#FFFFFF",
+    color: "#182611",
     fontSize: 15,
     fontWeight: "800",
   },
   tileLabel: {
-    color: "#C8D6BC",
+    color: "#3F5732",
     fontSize: 12,
     lineHeight: 17,
   },
@@ -489,17 +491,17 @@ const styles = StyleSheet.create({
   },
   dotActive: {
     width: 26,
-    backgroundColor: "#8AD83A",
+    backgroundColor: "#2E6F24",
   },
   dotInactive: {
     width: 8,
-    backgroundColor: "rgba(255, 255, 255, 0.25)",
+    backgroundColor: "rgba(24, 38, 17, 0.18)",
   },
   ctaPill: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#8AD83A",
+    backgroundColor: "#7AC92D",
     borderRadius: 32,
     paddingVertical: 8,
     paddingLeft: 8,
@@ -509,12 +511,12 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: "#15220F",
+    backgroundColor: "#182611",
     alignItems: "center",
     justifyContent: "center",
   },
   ctaLabel: {
-    color: "#15220F",
+    color: "#13200B",
     fontSize: 16,
     fontWeight: "800",
   },
@@ -524,11 +526,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   authHintText: {
-    color: "#92A884",
+    color: "#6B805E",
     fontSize: 12,
   },
   authLinkText: {
-    color: "#8AD83A",
+    color: "#2E6F24",
     fontSize: 12,
     fontWeight: "700",
   },

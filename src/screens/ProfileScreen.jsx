@@ -36,7 +36,7 @@ const LANG_UI_TO_BACKEND = { en: "english", hi: "hindi", gu: "gujarati", mr: "ma
 export default function ProfileScreen() {
   const { user, logout, refreshUser } = useAuth();
   const { language, setLanguage, languages } = useLanguage();
-  const { theme, setTheme, colors } = useTheme();
+  const { colors } = useTheme();
 
   const [form, setForm] = useState({
     name: "",
@@ -332,12 +332,12 @@ export default function ProfileScreen() {
           />
         </View>
 
-        {/* Language & Theme */}
+        {/* Language */}
         <View style={[styles.section, { borderColor: colors.border }]}>
           <View style={styles.sectionHeader}>
             <Globe size={16} color="#10b981" />
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-              Language &amp; Appearance
+              Language
             </Text>
           </View>
 
@@ -365,36 +365,6 @@ export default function ProfileScreen() {
                     }}
                   >
                     {lang.nativeName}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          <View style={styles.chipRow}>
-            {["light", "dark", "system"].map((mode) => {
-              const active = theme === mode;
-              return (
-                <TouchableOpacity
-                  key={mode}
-                  onPress={() => setTheme(mode)}
-                  style={[
-                    styles.chip,
-                    {
-                      borderColor: active ? "#10b981" : colors.border,
-                      backgroundColor: active ? "rgba(16,185,129,0.16)" : colors.bgSurfaceSubtle,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={{
-                      color: active ? "#10b981" : colors.textSecondary,
-                      fontWeight: active ? "700" : "500",
-                      fontSize: 12,
-                      textTransform: "capitalize",
-                    }}
-                  >
-                    {mode} Theme
                   </Text>
                 </TouchableOpacity>
               );

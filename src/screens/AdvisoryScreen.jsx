@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -22,27 +22,45 @@ import { fetchWithCache, formatCacheTime } from "../utils/offlineCache";
 
 const PRIORITY_FILTERS = [
   { id: "all", label: "All" },
-  { id: "high", label: "Urgent" },
-  { id: "medium", label: "Action" },
-  { id: "low", label: "Good Practice" },
+  { id: "urgent", label: "Urgent" },
+  { id: "action", label: "Action" },
+  { id: "practice", label: "Good Practice" },
 ];
+
+const normalizePrio = (raw) => {
+  const val = (raw || "").toLowerCase();
+  if (val === "red" || val === "high" || val === "urgent") return "urgent";
+  if (val === "yellow" || val === "medium" || val === "action") return "action";
+  return "practice";
+};
 
 export default function AdvisoryScreen() {
   const { colors } = useTheme();
 
-  const [advisoryData, setAdvisoryData] = useState({ stats: {}, crops: [] });
+  const [advisoryData, setAdvisoryData] = useState({
+    stats: {},
+    crops: [],
+    generalRules: [],
+  });
+  const [viewMode, setViewMode] = useState("my_crops"); // my_crops | library
   const [priority, setPriority] = useState("all");
+  const [selectedCropName, setSelectedCropName] = useState("All");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [offlineInfo, setOfflineInfo] = useState(null);
 
   const loadAdvisories = useCallback(async () => {
     try {
-      const res = await fetchWithCache("advisories_all", async () => {
+      const res = await fetchWithCache("advisories_all_v2", async () => {
         const r = await api.get("/advisory");
-        return r.data || { stats: {}, crops: [] };
+        return r.data || { stats: {}, crops: [], generalRules: [] };
       });
-      setAdvisoryData(res.data || { stats: {}, crops: [] });
+      const payload = res.data || { stats: {}, crops: [], generalRules: [] };
+      setAdvisoryData(payload);
+      // Auto-switch to Care Library if user has no active crop advisories
+      if ((payload.crops || []).length === 0 && (payload.generalRules || []).length > 0) {
+        setViewMode("library");
+      }
       setOfflineInfo(res.fromCache ? formatCacheTime(res.updatedAt) : null);
     } catch (err) {
       console.warn("Load advisories failed:", err.message);
@@ -58,28 +76,59 @@ export default function AdvisoryScreen() {
 
   const stats = advisoryData?.stats || {};
   const crops = advisoryData?.crops || [];
+  const generalRules = advisoryData?.generalRules || [];
 
-  const flattened = [];
-  crops.forEach((cropGroup) => {
-    const cropTitle = cropGroup.cropName || cropGroup.crop?.cropName || "Crop";
-    (cropGroup.advisories || []).forEach((adv, idx) => {
-      const prio = (adv.priority || adv.severity || "medium").toLowerCase();
-      if (priority === "all" || prio === priority) {
-        flattened.push({
-          ...adv,
-          _key: `${cropGroup.cropId || cropTitle}_${idx}`,
-          cropTitle,
-          prio,
-        });
-      }
+  const myCropItems = useMemo(() => {
+    const list = [];
+    crops.forEach((cropGroup) => {
+      const cropTitle = cropGroup.cropName || cropGroup.crop?.cropName || "Crop";
+      (cropGroup.advisories || []).forEach((adv, idx) => {
+        const prio = normalizePrio(adv.priority || adv.severity);
+        if (priority === "all" || prio === priority) {
+          list.push({
+            ...adv,
+            _key: `${cropGroup.cropId || cropTitle}_${idx}`,
+            cropTitle,
+            stageLabel: cropGroup.stageLabel || cropGroup.growthStage || "",
+            prio,
+          });
+        }
+      });
     });
-  });
+    return list;
+  }, [crops, priority]);
+
+  const cropFilterOptions = useMemo(() => {
+    const names = Array.from(
+      new Set(generalRules.map((r) => r.cropName).filter(Boolean))
+    );
+    return ["All", ...names];
+  }, [generalRules]);
+
+  const libraryItems = useMemo(() => {
+    return generalRules
+      .filter((r) => {
+        const prio = normalizePrio(r.priority);
+        const matchPrio = priority === "all" || prio === priority;
+        const matchCrop =
+          selectedCropName === "All" || r.cropName === selectedCropName;
+        return matchPrio && matchCrop;
+      })
+      .map((r, idx) => ({
+        ...r,
+        _key: r._id || `rule_${idx}`,
+        cropTitle: r.cropName,
+        prio: normalizePrio(r.priority),
+      }));
+  }, [generalRules, priority, selectedCropName]);
 
   const getPrioColor = (prio) => {
-    if (prio === "high" || prio === "urgent") return "#f43f5e";
-    if (prio === "low") return "#10b981";
+    if (prio === "urgent") return "#f43f5e";
+    if (prio === "practice") return "#10b981";
     return "#f59e0b";
   };
+
+  const displayedItems = viewMode === "my_crops" ? myCropItems : libraryItems;
 
   return (
     <ScrollView
@@ -104,6 +153,53 @@ export default function AdvisoryScreen() {
           </Text>
         </View>
       )}
+
+      {/* Mode Switcher */}
+      <View
+        style={[
+          styles.modeTabs,
+          { backgroundColor: colors.bgSurface, borderColor: colors.border },
+        ]}
+      >
+        <TouchableOpacity
+          onPress={() => setViewMode("my_crops")}
+          style={[
+            styles.modeTab,
+            viewMode === "my_crops" && { backgroundColor: colors.brandLight },
+          ]}
+        >
+          <Text
+            style={[
+              styles.modeTabText,
+              {
+                color:
+                  viewMode === "my_crops" ? "#13200B" : colors.textSecondary,
+              },
+            ]}
+          >
+            My Crop Advisories ({crops.length})
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setViewMode("library")}
+          style={[
+            styles.modeTab,
+            viewMode === "library" && { backgroundColor: colors.brandLight },
+          ]}
+        >
+          <Text
+            style={[
+              styles.modeTabText,
+              {
+                color:
+                  viewMode === "library" ? "#13200B" : colors.textSecondary,
+              },
+            ]}
+          >
+            Crop Care Guide ({generalRules.length})
+          </Text>
+        </TouchableOpacity>
+      </View>
 
       {/* Summary Stats */}
       <View style={styles.statsRow}>
@@ -145,7 +241,45 @@ export default function AdvisoryScreen() {
         </View>
       </View>
 
-      {/* Filter Chips */}
+      {/* Crop Filter Chips in Library Mode */}
+      {viewMode === "library" && cropFilterOptions.length > 1 && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 8 }}
+        >
+          {cropFilterOptions.map((cName) => {
+            const active = selectedCropName === cName;
+            return (
+              <TouchableOpacity
+                key={cName}
+                onPress={() => setSelectedCropName(cName)}
+                style={[
+                  styles.chip,
+                  {
+                    borderColor: active ? "#10b981" : colors.border,
+                    backgroundColor: active
+                      ? "rgba(16,185,129,0.16)"
+                      : colors.bgSurface,
+                  },
+                ]}
+              >
+                <Text
+                  style={{
+                    color: active ? "#10b981" : colors.textSecondary,
+                    fontWeight: active ? "700" : "500",
+                    fontSize: 12,
+                  }}
+                >
+                  {cName}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      )}
+
+      {/* Priority Filter Chips */}
       <View style={styles.chipRow}>
         {PRIORITY_FILTERS.map((f) => {
           const active = priority === f.id;
@@ -179,7 +313,7 @@ export default function AdvisoryScreen() {
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#10b981" />
         </View>
-      ) : flattened.length === 0 ? (
+      ) : displayedItems.length === 0 ? (
         <View
           style={[
             styles.emptyCard,
@@ -191,11 +325,13 @@ export default function AdvisoryScreen() {
             No Advisories Found
           </Text>
           <Text style={{ color: colors.textSecondary, fontSize: 13, textAlign: "center" }}>
-            Register a farm and active crop to receive stage-by-stage care advisories.
+            {viewMode === "my_crops"
+              ? "Add an active crop on your farm for personalized alerts, or switch to Crop Care Guide above."
+              : "No advisory rules match this filter."}
           </Text>
         </View>
       ) : (
-        flattened.map((adv) => {
+        displayedItems.map((adv) => {
           const accent = getPrioColor(adv.prio);
           return (
             <View
@@ -214,6 +350,9 @@ export default function AdvisoryScreen() {
                   <Sprout size={13} color="#10b981" />
                   <Text style={{ color: "#10b981", fontSize: 11, fontWeight: "700" }}>
                     {adv.cropTitle}
+                    {adv.minDay !== undefined && adv.maxDay !== undefined
+                      ? ` • Day ${adv.minDay}–${adv.maxDay}`
+                      : ""}
                   </Text>
                 </View>
                 <Text style={{ color: accent, fontSize: 11, fontWeight: "700", textTransform: "uppercase" }}>
@@ -222,7 +361,7 @@ export default function AdvisoryScreen() {
               </View>
 
               <Text style={[styles.advTitle, { color: colors.textPrimary }]}>
-                {adv.title || "Crop Care Recommendation"}
+                {adv.title || `${adv.cropTitle} Care Recommendation`}
               </Text>
               <Text style={{ color: colors.textSecondary, fontSize: 13, lineHeight: 19 }}>
                 {adv.description || adv.message || adv.recommendation}
@@ -247,6 +386,20 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(245,158,11,0.12)",
   },
   offlineText: { color: "#f59e0b", fontSize: 12, fontWeight: "600" },
+  modeTabs: {
+    flexDirection: "row",
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 4,
+    gap: 4,
+  },
+  modeTab: {
+    flex: 1,
+    paddingVertical: 9,
+    borderRadius: 9,
+    alignItems: "center",
+  },
+  modeTabText: { fontSize: 12, fontWeight: "700" },
   statsRow: { flexDirection: "row", gap: 10 },
   statBox: {
     flex: 1,

@@ -5,10 +5,9 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import {
   LayoutDashboard,
-  Leaf,
-  ScanLine,
+  Users,
   TrendingUp,
-  Grid,
+  User,
 } from "lucide-react-native";
 
 import { useAuth } from "../context/AuthContext";
@@ -23,7 +22,6 @@ import FarmDetailsScreen from "../screens/FarmDetailsScreen";
 import CropDetailsScreen from "../screens/CropDetailsScreen";
 import ScannerScreen from "../screens/ScannerScreen";
 import MandiScreen from "../screens/MandiScreen";
-import MoreScreen from "../screens/MoreScreen";
 import AdvisoryScreen from "../screens/AdvisoryScreen";
 import TasksScreen from "../screens/TasksScreen";
 import FinanceScreen from "../screens/FinanceScreen";
@@ -59,25 +57,17 @@ function MainTabs() {
         component={DashboardScreen}
         options={{
           title: "KisanVan",
-          tabBarLabel: "Home",
+          tabBarLabel: "Dashboard",
           tabBarIcon: ({ color, size }) => <LayoutDashboard color={color} size={size} />,
         }}
       />
       <Tab.Screen
-        name="Farms"
-        component={FarmsScreen}
+        name="Community"
+        component={CommunityScreen}
         options={{
-          title: "My Farms",
-          tabBarIcon: ({ color, size }) => <Leaf color={color} size={size} />,
-        }}
-      />
-      <Tab.Screen
-        name="Scan"
-        component={ScannerScreen}
-        options={{
-          title: "AI Plant Doctor",
-          tabBarLabel: "Scan Crop",
-          tabBarIcon: ({ color, size }) => <ScanLine color={color} size={size} />,
+          title: "Farmer Community",
+          tabBarLabel: "Community",
+          tabBarIcon: ({ color, size }) => <Users color={color} size={size} />,
         }}
       />
       <Tab.Screen
@@ -85,16 +75,17 @@ function MainTabs() {
         component={MandiScreen}
         options={{
           title: "Mandi Rates",
+          tabBarLabel: "Mandi Rate",
           tabBarIcon: ({ color, size }) => <TrendingUp color={color} size={size} />,
         }}
       />
       <Tab.Screen
-        name="More"
-        component={MoreScreen}
+        name="Profile"
+        component={ProfileScreen}
         options={{
-          title: "Tools & Account",
-          tabBarLabel: "More",
-          tabBarIcon: ({ color, size }) => <Grid color={color} size={size} />,
+          title: "Profile & Settings",
+          tabBarLabel: "Profile",
+          tabBarIcon: ({ color, size }) => <User color={color} size={size} />,
         }}
       />
     </Tab.Navigator>
@@ -124,6 +115,16 @@ export default function AppNavigator() {
                 options={{ headerShown: false }}
               />
               <Stack.Screen
+                name="Farms"
+                component={FarmsScreen}
+                options={{ title: "My Farms" }}
+              />
+              <Stack.Screen
+                name="Scan"
+                component={ScannerScreen}
+                options={{ title: "AI Plant Doctor" }}
+              />
+              <Stack.Screen
                 name="Advisory"
                 component={AdvisoryScreen}
                 options={{ title: "Advisory & Care" }}
@@ -137,16 +138,6 @@ export default function AppNavigator() {
                 name="Finance"
                 component={FinanceScreen}
                 options={{ title: "Finance & Ledger" }}
-              />
-              <Stack.Screen
-                name="Community"
-                component={CommunityScreen}
-                options={{ title: "Farmer Community" }}
-              />
-              <Stack.Screen
-                name="Profile"
-                component={ProfileScreen}
-                options={{ title: "Profile & Settings" }}
               />
               <Stack.Screen
                 name="FarmDetails"
