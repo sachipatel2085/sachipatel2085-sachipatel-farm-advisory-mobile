@@ -57,7 +57,7 @@ export default function AdvisoryScreen() {
       });
       const payload = res.data || { stats: {}, crops: [], generalRules: [] };
       setAdvisoryData(payload);
-      // Auto-switch to Care Library if user has no active crop advisories
+      // Auto-switch to Care Library only if user has no crops at all
       if ((payload.crops || []).length === 0 && (payload.generalRules || []).length > 0) {
         setViewMode("library");
       }
@@ -313,7 +313,95 @@ export default function AdvisoryScreen() {
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#10b981" />
         </View>
-      ) : displayedItems.length === 0 ? (
+      ) : viewMode === "my_crops" ? (
+        crops.length === 0 ? (
+          <View
+            style={[
+              styles.emptyCard,
+              { backgroundColor: colors.bgSurface, borderColor: colors.border },
+            ]}
+          >
+            <Sparkles size={26} color="#10b981" />
+            <Text style={{ color: colors.textPrimary, fontWeight: "700", fontSize: 15 }}>
+              No Active Crops Found
+            </Text>
+            <Text style={{ color: colors.textSecondary, fontSize: 13, textAlign: "center" }}>
+              Add an active crop on your farm for personalized alerts, or switch to Crop Care Guide above.
+            </Text>
+          </View>
+        ) : (
+          crops.map((cropGroup, cIdx) => {
+            const cropTitle = cropGroup.cropName || cropGroup.crop?.cropName || "Crop";
+            const filteredAdvs = (cropGroup.advisories || []).filter((adv) => {
+              const prio = normalizePrio(adv.priority || adv.severity);
+              return priority === "all" || prio === priority;
+            });
+
+            return (
+              <View
+                key={cropGroup.cropId || `crop_${cIdx}`}
+                style={[
+                  styles.cropGroupCard,
+                  { backgroundColor: colors.bgSurface, borderColor: colors.border },
+                ]}
+              >
+                <View style={styles.rowBetween}>
+                  <View style={styles.cropTag}>
+                    <Sprout size={15} color="#10b981" />
+                    <Text style={[styles.advTitle, { color: colors.textPrimary }]}>
+                      {cropTitle}
+                    </Text>
+                  </View>
+                  <Text style={{ color: "#10b981", fontSize: 11, fontWeight: "700" }}>
+                    Day {cropGroup.cropAgeDays ?? 0} / {cropGroup.expectedDurationDays ?? 120}
+                  </Text>
+                </View>
+
+                <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
+                  {cropGroup.farmName || "Farm"} • {cropGroup.growthStageLabel || cropGroup.growthStage || "Active"}
+                </Text>
+
+                {filteredAdvs.length === 0 ? (
+                  <Text style={{ color: colors.textSecondary, fontSize: 12, lineHeight: 18 }}>
+                    {cropGroup.statusMessage ||
+                      "No specific advisories match this filter for the current growth stage."}
+                  </Text>
+                ) : (
+                  filteredAdvs.map((adv, idx) => {
+                    const prio = normalizePrio(adv.priority || adv.severity);
+                    const accent = getPrioColor(prio);
+                    return (
+                      <View
+                        key={`${cropGroup.cropId || cropTitle}_${idx}`}
+                        style={[
+                          styles.advCard,
+                          {
+                            backgroundColor: colors.bgPrimary,
+                            borderColor: colors.border,
+                            borderLeftColor: accent,
+                          },
+                        ]}
+                      >
+                        <View style={styles.rowBetween}>
+                          <Text style={[styles.advTitle, { color: colors.textPrimary }]}>
+                            {adv.title || "Crop Care Recommendation"}
+                          </Text>
+                          <Text style={{ color: accent, fontSize: 11, fontWeight: "700", textTransform: "uppercase" }}>
+                            {adv.category || prio}
+                          </Text>
+                        </View>
+                        <Text style={{ color: colors.textSecondary, fontSize: 13, lineHeight: 19 }}>
+                          {adv.description || adv.message || adv.recommendation}
+                        </Text>
+                      </View>
+                    );
+                  })
+                )}
+              </View>
+            );
+          })
+        )
+      ) : libraryItems.length === 0 ? (
         <View
           style={[
             styles.emptyCard,
@@ -325,13 +413,11 @@ export default function AdvisoryScreen() {
             No Advisories Found
           </Text>
           <Text style={{ color: colors.textSecondary, fontSize: 13, textAlign: "center" }}>
-            {viewMode === "my_crops"
-              ? "Add an active crop on your farm for personalized alerts, or switch to Crop Care Guide above."
-              : "No advisory rules match this filter."}
+            No advisory rules match this filter.
           </Text>
         </View>
       ) : (
-        displayedItems.map((adv) => {
+        libraryItems.map((adv) => {
           const accent = getPrioColor(adv.prio);
           return (
             <View
@@ -419,6 +505,12 @@ const styles = StyleSheet.create({
     padding: 24,
     alignItems: "center",
     gap: 8,
+  },
+  cropGroupCard: {
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 14,
+    gap: 10,
   },
   advCard: {
     borderWidth: 1,

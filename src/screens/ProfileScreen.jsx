@@ -33,7 +33,7 @@ import { useTheme } from "../context/ThemeContext";
 const LANG_BACKEND_TO_UI = { english: "en", hindi: "hi", gujarati: "gu", marathi: "mr" };
 const LANG_UI_TO_BACKEND = { en: "english", hi: "hindi", gu: "gujarati", mr: "marathi" };
 
-export default function ProfileScreen() {
+export default function ProfileScreen({ navigation }) {
   const { user, logout, refreshUser } = useAuth();
   const { language, setLanguage, languages } = useLanguage();
   const { colors } = useTheme();
@@ -460,6 +460,80 @@ export default function ProfileScreen() {
             {savingPw ? "Updating..." : "Update Password"}
           </Text>
         </TouchableOpacity>
+      </View>
+
+      {/* Role Panels */}
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: colors.bgSurface, borderColor: colors.border },
+        ]}
+      >
+        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+          Role &amp; Workspace ({user?.role || "farmer"}
+          {user?.role === "agronomist"
+            ? ` • ${user?.agronomistStatus || "pending"}`
+            : ""}
+          )
+        </Text>
+
+        {(user?.role === "agronomist" ||
+          user?.role === "admin" ||
+          user?.role === "moderator") && (
+          <TouchableOpacity
+            style={[
+              styles.secondaryBtn,
+              { backgroundColor: colors.bgSurfaceSubtle, borderColor: colors.border },
+            ]}
+            onPress={() => navigation.navigate("AgronomistPanel")}
+          >
+            <Text style={{ color: colors.brand, fontWeight: "700", fontSize: 14 }}>
+              Open Agronomist Panel
+            </Text>
+          </TouchableOpacity>
+        )}
+
+        {(user?.role === "admin" || user?.role === "moderator") && (
+          <TouchableOpacity
+            style={[
+              styles.secondaryBtn,
+              { backgroundColor: colors.brandLight, borderColor: colors.brandLight },
+            ]}
+            onPress={() => navigation.navigate("AdminPanel")}
+          >
+            <Text style={{ color: "#13200B", fontWeight: "800", fontSize: 14 }}>
+              Open Admin Control Panel
+            </Text>
+          </TouchableOpacity>
+        )}
+
+        {user?.role === "farmer" && (
+          <TouchableOpacity
+            style={[
+              styles.secondaryBtn,
+              { backgroundColor: colors.bgSurfaceSubtle, borderColor: colors.border },
+            ]}
+            onPress={async () => {
+              try {
+                await api.post("/auth/apply-agronomist", {});
+                await refreshUser();
+                Alert.alert(
+                  "Application Submitted",
+                  "Your Agronomist request is now pending Admin approval."
+                );
+              } catch (err) {
+                Alert.alert(
+                  "Error",
+                  err?.response?.data?.message || "Could not submit application."
+                );
+              }
+            }}
+          >
+            <Text style={{ color: colors.textPrimary, fontWeight: "700", fontSize: 13 }}>
+              Apply for Agronomist Role
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       <TouchableOpacity style={styles.logoutBtn} onPress={logout}>

@@ -24,6 +24,8 @@ import {
   Users,
   User,
   ChevronRight,
+  Shield,
+  ShieldCheck,
 } from "lucide-react-native";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
@@ -496,6 +498,107 @@ export default function DashboardScreen({ navigation }) {
                 )}
               </View>
             ))}
+
+            {(user?.role === "agronomist" ||
+              user?.role === "admin" ||
+              user?.role === "moderator") && (
+              <View style={styles.categoryBlock}>
+                <Text
+                  style={[styles.categoryTitle, { color: colors.textPrimary }]}
+                >
+                  Management Panels
+                </Text>
+                <View style={styles.bentoStack}>
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => navigation.navigate("AgronomistPanel")}
+                    style={[
+                      styles.stripCard,
+                      {
+                        backgroundColor: colors.bgSurface,
+                        borderColor: colors.border,
+                      },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.stripIconBox,
+                        { backgroundColor: colors.bgSurfaceSubtle },
+                      ]}
+                    >
+                      <ShieldCheck size={20} color={colors.brandLight} />
+                    </View>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text
+                        style={[
+                          styles.stripTitle,
+                          { color: colors.textPrimary },
+                        ]}
+                      >
+                        Agronomist Panel
+                      </Text>
+                      <Text
+                        style={[
+                          styles.stripDesc,
+                          { color: colors.textSecondary },
+                        ]}
+                      >
+                        Add &amp; manage crop advisories and general crop tasks
+                      </Text>
+                    </View>
+                    <ChevronRight size={18} color={colors.textMuted} />
+                  </TouchableOpacity>
+
+                  {(user?.role === "admin" || user?.role === "moderator") && (
+                    <TouchableOpacity
+                      activeOpacity={0.85}
+                      onPress={() => navigation.navigate("AdminPanel")}
+                      style={[
+                        styles.ticketCard,
+                        {
+                          backgroundColor: colors.bgSurface,
+                          borderColor: colors.border,
+                        },
+                      ]}
+                    >
+                      <View
+                        style={[
+                          styles.ticketAccentBar,
+                          { backgroundColor: colors.brandLight },
+                        ]}
+                      />
+                      <View
+                        style={[
+                          styles.heroIconWrap,
+                          { backgroundColor: colors.bgSurfaceSubtle },
+                        ]}
+                      >
+                        <Shield size={22} color={colors.brandLight} />
+                      </View>
+                      <View style={{ flex: 1, gap: 3 }}>
+                        <Text
+                          style={[
+                            styles.heroTitle,
+                            { color: colors.textPrimary },
+                          ]}
+                        >
+                          Admin Control Panel
+                        </Text>
+                        <Text
+                          style={[
+                            styles.heroDesc,
+                            { color: colors.textSecondary },
+                          ]}
+                        >
+                          Approve agronomists, manage users, advisories &amp; community
+                        </Text>
+                      </View>
+                      <ChevronRight size={18} color={colors.textMuted} />
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </View>
+            )}
           </View>
 
           {/* Weather Smart Alerts */}

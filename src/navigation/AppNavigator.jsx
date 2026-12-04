@@ -20,6 +20,8 @@ import DashboardScreen from "../screens/DashboardScreen";
 import FarmsScreen from "../screens/FarmsScreen";
 import FarmDetailsScreen from "../screens/FarmDetailsScreen";
 import CropDetailsScreen from "../screens/CropDetailsScreen";
+import AgronomistPanelScreen from "../screens/AgronomistPanelScreen";
+import AdminPanelScreen from "../screens/AdminPanelScreen";
 import ScannerScreen from "../screens/ScannerScreen";
 import MandiScreen from "../screens/MandiScreen";
 import AdvisoryScreen from "../screens/AdvisoryScreen";
@@ -152,6 +154,16 @@ export default function AppNavigator() {
                 options={({ route }) => ({
                   title: route.params?.cropName || "Crop Details",
                 })}
+              />
+              <Stack.Screen
+                name="AgronomistPanel"
+                component={AgronomistPanelScreen}
+                options={{ title: "Agronomist Panel" }}
+              />
+              <Stack.Screen
+                name="AdminPanel"
+                component={AdminPanelScreen}
+                options={{ title: "Admin Panel" }}
               />
             </Stack.Navigator>
           ) : (

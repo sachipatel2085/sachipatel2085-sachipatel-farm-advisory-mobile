@@ -24,6 +24,8 @@ export default function RegisterScreen({ navigation }) {
   const [password, setPassword] = useState("");
   const [district, setDistrict] = useState("");
   const [stateName, setStateName] = useState("Gujarat");
+  const [role, setRole] = useState("farmer");
+  const [qualification, setQualification] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -50,6 +52,11 @@ export default function RegisterScreen({ navigation }) {
         phone: phone.trim(),
         password,
         language: "english",
+        role,
+        agronomistProfile:
+          role === "agronomist"
+            ? { qualification: qualification.trim() }
+            : undefined,
         location: {
           district: district.trim(),
           state: stateName.trim(),
@@ -204,6 +211,69 @@ export default function RegisterScreen({ navigation }) {
               </TouchableOpacity>
             </View>
           </View>
+
+          <View style={styles.field}>
+            <Text style={[styles.label, { color: colors.textSecondary }]}>
+              Register As
+            </Text>
+            <View style={{ flexDirection: "row", gap: 10 }}>
+              {[
+                { id: "farmer", label: "Farmer" },
+                { id: "agronomist", label: "Agronomist" },
+              ].map((opt) => {
+                const active = role === opt.id;
+                return (
+                  <TouchableOpacity
+                    key={opt.id}
+                    onPress={() => setRole(opt.id)}
+                    style={{
+                      flex: 1,
+                      paddingVertical: 10,
+                      borderRadius: 10,
+                      borderWidth: 1,
+                      alignItems: "center",
+                      borderColor: active ? "#10b981" : colors.border,
+                      backgroundColor: active
+                        ? "rgba(16,185,129,0.14)"
+                        : colors.bgSurfaceSubtle,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: active ? "#10b981" : colors.textSecondary,
+                        fontWeight: "700",
+                        fontSize: 13,
+                      }}
+                    >
+                      {opt.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+
+          {role === "agronomist" && (
+            <View style={styles.field}>
+              <Text style={[styles.label, { color: colors.textSecondary }]}>
+                Qualification / Specialization (Admin approval required)
+              </Text>
+              <TextInput
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: colors.bgSurfaceSubtle,
+                    borderColor: colors.border,
+                    color: colors.textPrimary,
+                  },
+                ]}
+                placeholder="e.g. B.Sc. Agriculture, Plant Pathology"
+                placeholderTextColor={colors.textMuted}
+                value={qualification}
+                onChangeText={setQualification}
+              />
+            </View>
+          )}
 
           <TouchableOpacity
             style={[styles.primaryBtn, loading && { opacity: 0.65 }]}
