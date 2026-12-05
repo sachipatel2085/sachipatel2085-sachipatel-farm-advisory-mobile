@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
+import * as SecureStore from "expo-secure-store";
 import {
   Camera,
   Image as ImageIcon,
@@ -24,14 +25,18 @@ import {
   ArrowLeft,
   RefreshCcw,
 } from "lucide-react-native";
-import api from "../api/axios";
+import { API_BASE_URL } from "../api/axios";
 import { useTheme } from "../context/ThemeContext";
 import KisanVanLoader from "../components/KisanVanLoader";
 
 const CROP_OPTIONS = [
   { id: "auto", label: "Auto-Detect" },
+  { id: "tomato", label: "Tomato" },
   { id: "potato", label: "Potato (બટાકા)" },
   { id: "watermelon", label: "Watermelon (તરબૂચ)" },
+  { id: "chana", label: "Chana" },
+  { id: "wheat", label: "Wheat" },
+  { id: "cotton", label: "Cotton" },
 ];
 
 const REGION_OPTIONS = [
@@ -78,12 +83,27 @@ export default function ScannerScreen() {
         formData.append("location", selectedRegion);
       }
 
-      const res = await api.post("/ai/detect", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-        timeout: 45000,
-      });
+      const token = await SecureStore.getItemAsync("token");
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 60000);
 
-      const data = res.data;
+      let data;
+      try {
+        const response = await fetch(`${API_BASE_URL}/ai/detect`, {
+          method: "POST",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          body: formData,
+          signal: controller.signal,
+        });
+        data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(
+            data.details || data.error || data.message || `Server error (${response.status})`
+          );
+        }
+      } finally {
+        clearTimeout(timer);
+      }
       setResult(data);
 
       const rawCands =
@@ -112,9 +132,12 @@ export default function ScannerScreen() {
       setStep("confirm");
     } catch (err) {
       const msg =
-        err.response?.data?.details ||
-        err.response?.data?.error ||
-        "Could not analyze image. Check your internet connection and try again.";
+        err.name === "AbortError"
+          ? "Request timed out. The AI server may be waking up—please try again."
+          : err.response?.data?.details ||
+            err.response?.data?.error ||
+            err.message ||
+            "Could not analyze image. Check your internet connection and try again.";
       Alert.alert("Diagnosis Failed", msg);
     } finally {
       setLoading(false);
