@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -11,7 +11,6 @@ import {
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
-import * as SecureStore from "expo-secure-store";
 import {
   Camera,
   Image as ImageIcon,
@@ -25,7 +24,7 @@ import {
   ArrowLeft,
   RefreshCcw,
 } from "lucide-react-native";
-import { API_BASE_URL } from "../api/axios";
+import api from "../api/axios";
 import { useTheme } from "../context/ThemeContext";
 import KisanVanLoader from "../components/KisanVanLoader";
 
@@ -59,6 +58,11 @@ export default function ScannerScreen() {
   const [result, setResult] = useState(null);
   const [selectedCandidate, setSelectedCandidate] = useState(null);
 
+  // Wake up Python AI service on Render as soon as the user opens the scanner
+  useEffect(() => {
+    api.get("/ai/warmup", { timeout: 65000 }).catch(() => {});
+  }, []);
+
   const prepareImageAndAnalyze = async (rawUri) => {
     setImageUri(rawUri);
     setLoading(true);
@@ -83,27 +87,12 @@ export default function ScannerScreen() {
         formData.append("location", selectedRegion);
       }
 
-      const token = await SecureStore.getItemAsync("token");
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 60000);
+      const res = await api.post("/ai/detect", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+        timeout: 160000,
+      });
 
-      let data;
-      try {
-        const response = await fetch(`${API_BASE_URL}/ai/detect`, {
-          method: "POST",
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-          body: formData,
-          signal: controller.signal,
-        });
-        data = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          throw new Error(
-            data.details || data.error || data.message || `Server error (${response.status})`
-          );
-        }
-      } finally {
-        clearTimeout(timer);
-      }
+      const data = res.data;
       setResult(data);
 
       const rawCands =
@@ -132,10 +121,11 @@ export default function ScannerScreen() {
       setStep("confirm");
     } catch (err) {
       const msg =
-        err.name === "AbortError"
+        err.code === "ECONNABORTED"
           ? "Request timed out. The AI server may be waking up—please try again."
           : err.response?.data?.details ||
             err.response?.data?.error ||
+            err.response?.data?.message ||
             err.message ||
             "Could not analyze image. Check your internet connection and try again.";
       Alert.alert("Diagnosis Failed", msg);
